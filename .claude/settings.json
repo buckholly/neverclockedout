@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__f2040f64-808b-4d4d-858d-fe96b4ce594e__create_draft",
+      "mcp__f2040f64-808b-4d4d-858d-fe96b4ce594e__search_threads",
+      "mcp__f2040f64-808b-4d4d-858d-fe96b4ce594e__get_thread",
+      "mcp__f2040f64-808b-4d4d-858d-fe96b4ce594e__list_drafts",
+      "mcp__f2040f64-808b-4d4d-858d-fe96b4ce594e__list_labels",
+      "mcp__5fd3a721-0f1b-4c94-9d35-1acadfd98050__list_meetings",
+      "mcp__5fd3a721-0f1b-4c94-9d35-1acadfd98050__get_meeting_transcript",
+      "mcp__5fd3a721-0f1b-4c94-9d35-1acadfd98050__query_granola_meetings"
+    ]
+  }
+}
