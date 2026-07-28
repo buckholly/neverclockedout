@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas — Priority Dashboard</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --ink: #1c2430;
+      --ink-soft: #5c6773;
+      --line: #e6e9ee;
+      --shadow: 0 1px 2px rgba(20, 30, 45, .06), 0 8px 24px rgba(20, 30, 45, .06);
+      --accent: #3b6ef5;
+      --high: #e5484d;
+      --med: #f5a623;
+      --low: #12a594;
+      --done: #d0342c;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    header { margin-bottom: 28px; }
+    header h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -.5px; }
+    header .sub { color: var(--ink-soft); font-size: 15px; }
+    .legend { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot.high { background: var(--high); }
+    .dot.med { background: var(--med); }
+    .dot.low { background: var(--low); }
+    .dot.done { background: var(--done); }
+
+    .group { margin-top: 30px; }
+    .group h2 {
+      font-size: 13px; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--ink-soft); margin: 0 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: opacity .2s ease, background .2s ease;
+    }
+    .card .toggle {
+      appearance: none; -webkit-appearance: none;
+      width: 22px; height: 22px; margin: 2px 0 0;
+      border: 2px solid var(--accent); border-radius: 50%;
+      cursor: pointer; flex: none; position: relative;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .card .toggle:checked { background: var(--done); border-color: var(--done); }
+    .card .toggle:checked::after {
+      content: "✓"; color: #fff; font-size: 13px; font-weight: 700;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .card .body { flex: 1; min-width: 0; }
+    .card .title {
+      font-size: 16px; font-weight: 600; cursor: pointer; line-height: 1.35;
+    }
+    .card .detail { color: var(--ink-soft); font-size: 14px; margin-top: 3px; line-height: 1.45; }
+    .card .meta { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .card .source { font-size: 12.5px; color: var(--ink-soft); }
+
+    .pill {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+      padding: 3px 9px; border-radius: 999px; color: #fff;
+    }
+    .pill.high { background: var(--high); }
+    .pill.med { background: var(--med); }
+    .pill.low { background: var(--low); }
+
+    .chip {
+      font-size: 12.5px; background: #eef2ff; color: #33499c;
+      padding: 3px 10px; border-radius: 999px; font-weight: 500;
+    }
+    .due-badge {
+      font-size: 12.5px; background: #fff4e5; color: #a15c00;
+      padding: 3px 10px; border-radius: 999px; font-weight: 600;
+    }
+    .notified { font-size: 12px; color: var(--low); font-weight: 600; }
+
+    .actions { margin-top: 12px; }
+    .btn {
+      font: inherit; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      padding: 7px 14px; border-radius: 9px; cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .btn:hover { background: #f2f4f8; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: #2f5ad6; }
+
+    /* Completed / red-lined state */
+    .card.completed { opacity: .6; background: #fbf4f4; }
+    .card.completed .title,
+    .card.completed .detail { text-decoration: line-through; color: var(--done); }
+
+    /* Modal */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(20, 30, 45, .45);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 440px;
+      padding: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+    }
+    .modal h3 { margin: 0 0 4px; font-size: 19px; }
+    .modal .modal-sub { color: var(--ink-soft); font-size: 13.5px; margin-bottom: 16px; }
+    .modal label.field { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .5px; }
+    .people-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .person {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .person:last-child { border-bottom: none; }
+    .person:hover { background: #f7f9fc; }
+    .person input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .person .pname { font-weight: 500; font-size: 14px; }
+    .person .pemail { font-size: 12.5px; color: var(--ink-soft); }
+    .modal input[type=date] {
+      font: inherit; padding: 9px 11px; border: 1px solid var(--line);
+      border-radius: 9px; width: 100%;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(30px);
+      background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px;
+      font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+      opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 60;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty { color: var(--ink-soft); font-size: 14px; padding: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Atlas — Priority Dashboard</h1>
+      <div class="sub">{{ today }}</div>
+      <div class="legend">
+        <span><i class="dot high"></i> High priority</span>
+        <span><i class="dot med"></i> Medium</span>
+        <span><i class="dot low"></i> Low</span>
+        <span><i class="dot done"></i> Completed (red-lined)</span>
+      </div>
+    </header>
+
+    <div id="board"></div>
+  </div>
+
+  <!-- Delegate modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3>Delegate task</h3>
+      <div class="modal-sub" id="modal-task-title"></div>
+
+      <label class="field">Assign to</label>
+      <div class="people-list" id="people-list"></div>
+
+      <label class="field">Due date</label>
+      <input type="date" id="due-date" />
+
+      <div class="modal-actions">
+        <button class="btn" id="cancel-btn">Cancel</button>
+        <button class="btn primary" id="assign-btn">Assign</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PRIORITY_ORDER = [["high", "High Priority"], ["medium", "Medium Priority"], ["low", "Low Priority"]];
+    let STATE = { tasks: [], people: [] };
+    let modalTaskId = null;
+
+    async function loadData() {
+      const res = await fetch("/api/tasks");
+      STATE = await res.json();
+      render();
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function priorityClass(p) {
+      return p === "high" ? "high" : p === "medium" ? "med" : "low";
+    }
+
+    function render() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      for (const [key, label] of PRIORITY_ORDER) {
+        const tasks = STATE.tasks.filter(t => t.priority === key);
+        if (!tasks.length) continue;
+        const group = document.createElement("div");
+        group.className = "group";
+        group.innerHTML = `<h2>${esc(label)}</h2>`;
+        tasks.forEach(t => group.appendChild(renderCard(t)));
+        board.appendChild(group);
+      }
+      if (!STATE.tasks.length) {
+        board.innerHTML = '<div class="empty">No tasks yet.</div>';
+      }
+    }
+
+    function renderCard(task) {
+      const card = document.createElement("div");
+      card.className = "card" + (task.completed ? " completed" : "");
+      card.dataset.id = task.id;
+
+      const pcls = priorityClass(task.priority);
+      const plabel = task.priority.charAt(0).toUpperCase() + task.priority.slice(1);
+
+      let delegateInfo = "";
+      if (task.delegated && task.assignees && task.assignees.length) {
+        const chips = task.assignees.map(a => `<span class="chip">${esc(a.name)}</span>`).join("");
+        const due = task.due_date ? `<span class="due-badge">Due ${esc(task.due_date)}</span>` : "";
+        delegateInfo = `${chips}${due}<span class="notified">🔔 notified</span>`;
+      }
+
+      card.innerHTML = `
+        <input type="checkbox" class="toggle" ${task.completed ? "checked" : ""} aria-label="Mark complete" />
+        <div class="body">
+          <div class="title">${esc(task.title)}</div>
+          <div class="detail">${esc(task.detail)}</div>
+          <div class="meta">
+            <span class="pill ${pcls}">${esc(plabel)}</span>
+            <span class="source">From: ${esc(task.source)}</span>
+            ${delegateInfo}
+          </div>
+          <div class="actions">
+            <button class="btn delegate-btn">Delegate</button>
+          </div>
+        </div>`;
+
+      const toggle = card.querySelector(".toggle");
+      const title = card.querySelector(".title");
+      toggle.addEventListener("change", () => complete(task.id, toggle.checked));
+      title.addEventListener("click", () => {
+        toggle.checked = !toggle.checked;
+        complete(task.id, toggle.checked);
+      });
+      card.querySelector(".delegate-btn").addEventListener("click", () => openModal(task));
+      return card;
+    }
+
+    async function complete(taskId, completed) {
+      const res = await fetch(`/api/tasks/${taskId}/complete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed }),
+      });
+      const updated = await res.json();
+      const task = STATE.tasks.find(t => t.id === taskId);
+      if (task) task.completed = updated.completed;
+      render();
+    }
+
+    function openModal(task) {
+      modalTaskId = task.id;
+      document.getElementById("modal-task-title").textContent = task.title;
+      const list = document.getElementById("people-list");
+      list.innerHTML = "";
+      const already = new Set((task.assignees || []).map(a => a.id));
+      STATE.people.forEach(p => {
+        const row = document.createElement("label");
+        row.className = "person";
+        row.innerHTML = `
+          <input type="checkbox" value="${esc(p.id)}" ${already.has(p.id) ? "checked" : ""} />
+          <span>
+            <span class="pname">${esc(p.name)}</span><br>
+            <span class="pemail">${esc(p.email)}</span>
+          </span>`;
+        list.appendChild(row);
+      });
+
+      const due = new Date();
+      due.setDate(due.getDate() + 7);
+      document.getElementById("due-date").value =
+        task.due_date || due.toISOString().slice(0, 10);
+
+      document.getElementById("overlay").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("overlay").classList.remove("open");
+      modalTaskId = null;
+    }
+
+    async function assign() {
+      const ids = Array.from(document.querySelectorAll("#people-list input:checked")).map(i => i.value);
+      const dueDate = document.getElementById("due-date").value || null;
+      const taskId = modalTaskId;
+
+      const res = await fetch(`/api/tasks/${taskId}/delegate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assignee_ids: ids, due_date: dueDate }),
+      });
+      const data = await res.json();
+
+      const task = STATE.tasks.find(t => t.id === taskId);
+      if (task) Object.assign(task, data.task);
+      closeModal();
+      render();
+      showToast(summarize(data.notifications));
+    }
+
+    function summarize(notifications) {
+      if (!notifications || !notifications.length) return "No one assigned.";
+      const sent = notifications.filter(n => n.status === "sent");
+      if (sent.length) {
+        return "Notified " + sent.map(n => `${n.person} via ${n.channel}`).join(", ") + ".";
+      }
+      return "Slack/email not configured — assignment saved.";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
+    }
+
+    document.getElementById("assign-btn").addEventListener("click", assign);
+    document.getElementById("cancel-btn").addEventListener("click", closeModal);
+    document.getElementById("overlay").addEventListener("click", e => {
+      if (e.target.id === "overlay") closeModal();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

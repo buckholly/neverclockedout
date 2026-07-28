@@ -1,0 +1,7 @@
+[
+  {"id": "p1", "name": "Dana Pettigo", "email": "dana.pettigo@example.com", "slack_id": "@dana.pettigo"},
+  {"id": "p2", "name": "Dana Smith", "email": "dana.smith@example.com", "slack_id": "@dana.smith"},
+  {"id": "p3", "name": "Marcus Lee", "email": "marcus.lee@example.com", "slack_id": "@marcus.lee"},
+  {"id": "p4", "name": "Priya Nair", "email": "priya.nair@example.com", "slack_id": "@priya.nair"},
+  {"id": "p5", "name": "Tomás Alvarez", "email": "tomas.alvarez@example.com", "slack_id": "@tomas.alvarez"}
+]

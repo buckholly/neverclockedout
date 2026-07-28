@@ -1,0 +1,86 @@
+[
+  {
+    "id": "t1",
+    "title": "Order AV arms on Amazon",
+    "detail": "Purchase two monitor AV arms for the conference room refresh; confirm VESA compatibility before ordering.",
+    "priority": "high",
+    "source": "email",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  },
+  {
+    "id": "t2",
+    "title": "Review Q3 vendor contract with Aperture Systems",
+    "detail": "Legal flagged three clauses on liability and auto-renewal. Need sign-off before Friday.",
+    "priority": "high",
+    "source": "email",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  },
+  {
+    "id": "t3",
+    "title": "Finalize board deck for August meeting",
+    "detail": "Update the revenue slides with June actuals and tighten the strategy narrative to 10 slides.",
+    "priority": "high",
+    "source": "chat",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  },
+  {
+    "id": "t4",
+    "title": "Follow up with Northwind on delayed shipment",
+    "detail": "Shipment #4471 is two weeks late. Get a firm delivery date and escalate if needed.",
+    "priority": "medium",
+    "source": "email",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  },
+  {
+    "id": "t5",
+    "title": "Approve July expense reports",
+    "detail": "Six pending reports in Concur totaling $18.4k; two need receipt clarification.",
+    "priority": "medium",
+    "source": "email",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  },
+  {
+    "id": "t6",
+    "title": "Prep for 1:1 with Priya on roadmap",
+    "detail": "Review her Q4 proposal and jot down feedback on the platform migration timeline.",
+    "priority": "low",
+    "source": "chat",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  },
+  {
+    "id": "t7",
+    "title": "Schedule offsite planning session",
+    "detail": "Find a September date that works for the leadership team and book the venue.",
+    "priority": "low",
+    "source": "chat",
+    "completed": false,
+    "delegated": false,
+    "assignees": [],
+    "due_date": null,
+    "created_at": "2026-07-28"
+  }
+]
